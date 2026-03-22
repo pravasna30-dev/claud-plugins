@@ -1,0 +1,11 @@
+{
+  "name": "claude-plugins-showcase",
+  "version": "1.0.0",
+  "description": "Interactive showcase of all installed Claude Code plugins — demos, cheat sheets, and sample files",
+  "scripts": {
+    "start": "open src/index.html",
+    "dev": "npx live-server src/"
+  },
+  "keywords": ["claude-code", "plugins", "demo", "showcase"],
+  "license": "MIT"
+}

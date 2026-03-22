@@ -1,0 +1,12 @@
+{
+  "name": "my-awesome-plugin",
+  "version": "1.0.0",
+  "description": "A sample plugin demonstrating the plugin-dev toolkit structure — commands, agents, skills, hooks, and MCP integration",
+  "author": "Your Name",
+  "components": {
+    "skills": ["skills/"],
+    "commands": ["commands/"],
+    "agents": ["agents/"],
+    "hooks": ["hooks/"]
+  }
+}

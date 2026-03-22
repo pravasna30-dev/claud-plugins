@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Plugins — Showcase</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface-hover: #1a1a26;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --text-muted: #8888a0;
+      --accent: #c084fc;
+      --accent-glow: rgba(192, 132, 252, 0.15);
+      --green: #4ade80;
+      --blue: #60a5fa;
+      --orange: #fb923c;
+      --pink: #f472b6;
+      --cyan: #22d3ee;
+      --red: #f87171;
+      --yellow: #facc15;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem 3rem;
+      background: linear-gradient(180deg, rgba(192, 132, 252, 0.08) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #c084fc, #60a5fa, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Controls */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 15, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* View toggle */
+    .view-toggle {
+      display: flex;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      padding: 0.5rem 0.7rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active { background: var(--accent-glow); color: var(--accent); }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 1.25rem;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .grid.list-view {
+      grid-template-columns: 1fr;
+      max-width: 900px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.25s;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--card-accent, var(--accent)), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--card-accent, var(--accent));
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      background: var(--accent-glow);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-category {
+      display: inline-block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-top: 0.25rem;
+      font-weight: 500;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Components list */
+    .components {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .component-tag {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid;
+      font-weight: 500;
+    }
+
+    .tag-skill { color: var(--cyan); border-color: rgba(34, 211, 238, 0.3); background: rgba(34, 211, 238, 0.08); }
+    .tag-command { color: var(--green); border-color: rgba(74, 222, 128, 0.3); background: rgba(74, 222, 128, 0.08); }
+    .tag-agent { color: var(--orange); border-color: rgba(251, 146, 60, 0.3); background: rgba(251, 146, 60, 0.08); }
+    .tag-hook { color: var(--pink); border-color: rgba(244, 114, 182, 0.3); background: rgba(244, 114, 182, 0.08); }
+
+    /* Capabilities */
+    .capabilities {
+      list-style: none;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .capabilities li {
+      padding: 0.2rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+
+    .capabilities li::before {
+      content: '>';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Try-it section */
+    .try-it {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .try-it-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .try-cmd {
+      display: inline-block;
+      background: rgba(192, 132, 252, 0.1);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      border-radius: 5px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.78rem;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin: 0.15rem 0.15rem 0.15rem 0;
+    }
+
+    .try-cmd:hover {
+      background: rgba(192, 132, 252, 0.2);
+      border-color: var(--accent);
+    }
+
+    .try-cmd::before { content: '/ '; opacity: 0.5; }
+
+    /* Category colors */
+    .cat-workflow { --card-accent: var(--green); }
+    .cat-workflow .card-category { color: var(--green); background: rgba(74, 222, 128, 0.1); }
+    .cat-workflow .card-icon { background: rgba(74, 222, 128, 0.12); }
+
+    .cat-quality { --card-accent: var(--blue); }
+    .cat-quality .card-category { color: var(--blue); background: rgba(96, 165, 250, 0.1); }
+    .cat-quality .card-icon { background: rgba(96, 165, 250, 0.12); }
+
+    .cat-development { --card-accent: var(--orange); }
+    .cat-development .card-category { color: var(--orange); background: rgba(251, 146, 60, 0.1); }
+    .cat-development .card-icon { background: rgba(251, 146, 60, 0.12); }
+
+    .cat-analysis { --card-accent: var(--cyan); }
+    .cat-analysis .card-category { color: var(--cyan); background: rgba(34, 211, 238, 0.1); }
+    .cat-analysis .card-icon { background: rgba(34, 211, 238, 0.12); }
+
+    .cat-output { --card-accent: var(--pink); }
+    .cat-output .card-category { color: var(--pink); background: rgba(244, 114, 182, 0.1); }
+    .cat-output .card-icon { background: rgba(244, 114, 182, 0.12); }
+
+    /* Section headers */
+    .section-header {
+      grid-column: 1 / -1;
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-header h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .section-header .line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Detail modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 700px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .modal h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .modal .card-desc { margin-bottom: 1.5rem; }
+
+    .modal-section {
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-section h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-close {
+      float: right;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.25rem;
+      line-height: 1;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    .demo-file {
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      color: var(--cyan);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--accent);
+      z-index: 300;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.6rem; }
+      .grid { grid-template-columns: 1fr; padding: 1rem; }
+      .controls { padding: 0.75rem 1rem; }
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Claude Code Plugins</h1>
+  <p>Interactive showcase of 18 installed plugins — explore capabilities, slash commands, agents, and demo files</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">18</div><div class="stat-label">Plugins</div></div>
+    <div class="stat"><div class="stat-num">14</div><div class="stat-label">Skills</div></div>
+    <div class="stat"><div class="stat-num">16</div><div class="stat-label">Agents</div></div>
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">Commands</div></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Hook Systems</div></div>
+  </div>
+</div>
+
+<div class="controls">
+  <input type="text" class="search-box" placeholder="Search plugins, commands, capabilities..." id="search">
+  <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="workflow">Workflow</button>
+    <button class="filter-btn" data-filter="quality">Quality</button>
+    <button class="filter-btn" data-filter="development">Development</button>
+    <button class="filter-btn" data-filter="analysis">Analysis</button>
+    <button class="filter-btn" data-filter="output">Output</button>
+  </div>
+  <div class="view-toggle">
+    <button class="view-btn active" data-view="grid" title="Grid view">&#9638;</button>
+    <button class="view-btn" data-view="list" title="List view">&#9776;</button>
+  </div>
+</div>
+
+<div class="grid" id="pluginGrid"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLUGINS = [
+  // -- Workflow --
+  {
+    id: 'commit-commands',
+    name: 'Commit Commands',
+    icon: '\u26A1',
+    category: 'workflow',
+    categoryLabel: 'Workflow',
+    desc: 'Streamline your git workflow with simple commands for committing, pushing, and creating pull requests \u2014 all in one step.',
+    components: [
+      { type: 'command', name: '/commit' },
+      { type: 'command', name: '/commit-push-pr' },
+      { type: 'command', name: '/clean-gone' },
+    ],
+    capabilities: [
+      'Creates branch, commits, pushes, and opens PR in one command',
+      'Auto-generates meaningful commit messages',
+      'Cleans up local branches deleted on remote',
+    ],
+    tryCommands: ['commit', 'commit-push-pr', 'clean-gone'],
+    demoFile: null,
+    details: 'Wraps the entire git workflow into simple slash commands. /commit creates a well-formatted commit. /commit-push-pr goes further \u2014 creates a branch if on main, commits, pushes, and opens a PR using the GitHub CLI. /clean-gone removes stale local branches that no longer exist on remote.'
+  },
+  {
+    id: 'ralph-loop',
+    name: 'Ralph Loop',
+    icon: '\uD83D\uDD04',
+    category: 'workflow',
+    categoryLabel: 'Workflow',
+    desc: 'Run Claude in a while-true loop with the same prompt until task completion \u2014 the Ralph Wiggum technique for iterative development.',
+    components: [
+      { type: 'command', name: '/ralph-loop' },
+      { type: 'command', name: '/cancel-ralph' },
+      { type: 'hook', name: 'Loop enforcement' },
+    ],
+    capabilities: [
+      'Continuous self-referential AI loops',
+      'Configurable max-iterations',
+      'Preserves file changes and git history between iterations',
+      'Completion detection via hooks',
+    ],
+    tryCommands: ['ralph-loop', 'cancel-ralph'],
+    demoFile: null,
+    details: 'Ralph Loop implements a unique technique: it runs the same prompt repeatedly until the task is complete, with each iteration building on the previous one. Useful for tasks like "keep improving this until it passes all tests" or "iterate on this design until it looks right". Set max-iterations to prevent runaway loops.'
+  },
+
+  // -- Quality --
+  {
+    id: 'code-review',
+    name: 'Code Review',
+    icon: '\uD83D\uDD0D',
+    category: 'quality',
+    categoryLabel: 'Quality',
+    desc: 'Automated PR code review using 5 parallel specialized agents with confidence-based scoring to filter false positives.',
+    components: [
+      { type: 'command', name: '/code-review' },
+      { type: 'agent', name: 'CLAUDE.md compliance' },
+      { type: 'agent', name: 'Bug scanner' },
+      { type: 'agent', name: 'Git history analyzer' },
+      { type: 'agent', name: 'PR comment analyzer' },
+      { type: 'agent', name: 'Code guidance checker' },
+    ],
+    capabilities: [
+      'Launches 5 Sonnet agents in parallel for fast review',
+      'Confidence scoring (0-100) to filter noise',
+      'Checks CLAUDE.md compliance',
+      'Analyzes git history for context',
+      'Posts formatted results to GitHub',
+    ],
+    tryCommands: ['code-review'],
+    demoFile: 'demos/buggy-code/auth-service.ts',
+    details: 'The most comprehensive review plugin. It checks PR eligibility (not closed, not draft), reads CLAUDE.md for project-specific rules, then launches 5 parallel agents. Each agent scores findings with confidence levels \u2014 only high-confidence issues surface. Results are posted directly as GitHub PR comments.'
+  },
+  {
+    id: 'pr-review-toolkit',
+    name: 'PR Review Toolkit',
+    icon: '\uD83D\uDEE1\uFE0F',
+    category: 'quality',
+    categoryLabel: 'Quality',
+    desc: 'Comprehensive PR review with 6 specialized agents covering comments, tests, error handling, type design, code quality, and simplification.',
+    components: [
+      { type: 'command', name: '/review-pr' },
+      { type: 'agent', name: 'code-reviewer' },
+      { type: 'agent', name: 'silent-failure-hunter' },
+      { type: 'agent', name: 'code-simplifier' },
+      { type: 'agent', name: 'comment-analyzer' },
+      { type: 'agent', name: 'pr-test-analyzer' },
+      { type: 'agent', name: 'type-design-analyzer' },
+    ],
+    capabilities: [
+      'Configurable review aspects',
+      'Silent failure detection \u2014 finds swallowed errors',
+      'Test coverage gap analysis',
+      'Type design quality scoring',
+      'Code comment accuracy verification',
+      'Aggregated results: critical / important / suggestion',
+    ],
+    tryCommands: ['review-pr'],
+    demoFile: 'demos/buggy-code/data-processor.ts',
+    details: 'Goes deeper than code-review by having 6 distinct agents. The silent-failure-hunter is unique \u2014 it finds catch blocks that silently swallow errors, fallback logic that hides problems, and inadequate error handling. The type-design-analyzer scores types on encapsulation, invariant expression, and usefulness.'
+  },
+  {
+    id: 'code-simplifier',
+    name: 'Code Simplifier',
+    icon: '\u2702\uFE0F',
+    category: 'quality',
+    categoryLabel: 'Quality',
+    desc: 'Autonomous agent that simplifies and refines code for clarity, consistency, and maintainability while preserving all functionality.',
+    components: [
+      { type: 'agent', name: 'code-simplifier' },
+    ],
+    capabilities: [
+      'Reduces unnecessary complexity and nesting',
+      'Eliminates redundant abstractions',
+      'Applies project-specific standards from CLAUDE.md',
+      'Avoids nested ternaries and overly compact solutions',
+      'Triggered automatically after code changes',
+    ],
+    tryCommands: ['simplify'],
+    demoFile: 'demos/buggy-code/over-engineered.ts',
+    details: 'This plugin runs as an autonomous agent. After you write or modify code, it analyzes the changes and suggests simplifications. It respects your project\'s CLAUDE.md standards and focuses on recently modified code unless told otherwise. It won\'t make your code "clever" \u2014 it makes it clear.'
+  },
+  {
+    id: 'security-guidance',
+    name: 'Security Guidance',
+    icon: '\uD83D\uDD12',
+    category: 'quality',
+    categoryLabel: 'Quality',
+    desc: 'Security reminder hook that warns about potential vulnerabilities when editing files \u2014 command injection, XSS, unsafe patterns.',
+    components: [
+      { type: 'hook', name: 'Security warning trigger' },
+    ],
+    capabilities: [
+      'Detects command injection patterns',
+      'Identifies XSS vulnerabilities',
+      'Warns about unsafe code patterns',
+      'Triggers automatically on file edits',
+    ],
+    tryCommands: [],
+    demoFile: 'demos/buggy-code/vulnerable-endpoint.ts',
+    details: 'Runs as a hook \u2014 no commands needed. Whenever you edit a file, it scans for OWASP Top 10 patterns: command injection (child_process with user input), XSS (innerHTML with unescaped data), SQL injection (string-concatenated queries), and more. It adds warnings directly to the output.'
+  },
+
+  // -- Development --
+  {
+    id: 'feature-dev',
+    name: 'Feature Dev',
+    icon: '\uD83C\uDFD7\uFE0F',
+    category: 'development',
+    categoryLabel: 'Development',
+    desc: 'Comprehensive feature development workflow with specialized agents for codebase exploration, architecture design, and quality review.',
+    components: [
+      { type: 'command', name: '/feature-dev' },
+      { type: 'agent', name: 'code-explorer' },
+      { type: 'agent', name: 'code-architect' },
+      { type: 'agent', name: 'code-reviewer' },
+    ],
+    capabilities: [
+      'Discovery phase: asks clarifying questions first',
+      'Deep codebase exploration with specialized agent',
+      'Architecture design with multiple approaches',
+      'Implementation following chosen approach',
+      'Progress tracking with TodoWrite',
+    ],
+    tryCommands: ['feature-dev'],
+    demoFile: null,
+    details: 'The most structured development workflow. It follows a 4-phase process: (1) Discovery \u2014 asks clarifying questions about requirements, (2) Exploration \u2014 uses code-explorer agent to map architecture, (3) Design \u2014 code-architect proposes multiple approaches, (4) Implementation \u2014 builds the feature with progress tracking. Best for complex, multi-file features.'
+  },
+  {
+    id: 'frontend-design',
+    name: 'Frontend Design',
+    icon: '\uD83C\uDFA8',
+    category: 'development',
+    categoryLabel: 'Development',
+    desc: 'Create distinctive, production-grade frontend interfaces with high design quality \u2014 avoids generic AI aesthetics.',
+    components: [
+      { type: 'skill', name: 'frontend-design' },
+    ],
+    capabilities: [
+      'Bold aesthetic direction, not generic templates',
+      'Curated typography and color systems',
+      'CSS-only animations for HTML, Motion library for React',
+      'Spatial composition with unexpected layouts',
+      'Context-specific, memorable designs',
+    ],
+    tryCommands: [],
+    demoFile: null,
+    details: 'This skill fundamentally changes how Claude approaches frontend work. Instead of generic Bootstrap-style layouts, it pushes for distinctive visual identity: asymmetric grids, curated type scales, bold color choices, and purposeful micro-interactions. The showcase page you\'re looking at was inspired by this plugin\'s philosophy.'
+  },
+  {
+    id: 'agent-sdk-dev',
+    name: 'Agent SDK Dev',
+    icon: '\uD83E\uDD16',
+    category: 'development',
+    categoryLabel: 'Development',
+    desc: 'Verify and create Claude Agent SDK applications \u2014 validates configuration, best practices, and deployment readiness.',
+    components: [
+      { type: 'command', name: '/new-sdk-app' },
+      { type: 'agent', name: 'agent-sdk-verifier-ts' },
+      { type: 'agent', name: 'agent-sdk-verifier-py' },
+    ],
+    capabilities: [
+      'Creates new Agent SDK applications from scratch',
+      'Validates TypeScript and Python SDK setups',
+      'Checks SDK usage patterns and best practices',
+      'Verifies environment configuration and security',
+    ],
+    tryCommands: ['new-sdk-app'],
+    demoFile: 'demos/sample-plugin/agent-example.ts',
+    details: 'Two-part plugin: /new-sdk-app scaffolds a new Agent SDK project (TypeScript or Python), while the verifier agents check existing projects for correct configuration, proper SDK usage, compilation errors, and security issues. Run the verifier after any changes to your Agent SDK app.'
+  },
+  {
+    id: 'mcp-server-dev',
+    name: 'MCP Server Dev',
+    icon: '\uD83D\uDD0C',
+    category: 'development',
+    categoryLabel: 'Development',
+    desc: 'Design and build MCP servers \u2014 guides you through deployment models, tool design, auth, and interactive MCP apps.',
+    components: [
+      { type: 'skill', name: 'build-mcp-server' },
+      { type: 'skill', name: 'build-mcp-app' },
+      { type: 'skill', name: 'build-mcpb' },
+    ],
+    capabilities: [
+      'Interrogates use case to recommend deployment model',
+      'Remote HTTP, MCPB, or local stdio guidance',
+      'Tool design patterns (one-per-action vs search+execute)',
+      'OAuth 2.0 and authentication patterns',
+      'MCP app widgets for rich inline UI',
+      'Cloudflare Workers deployment',
+    ],
+    tryCommands: [],
+    demoFile: 'demos/sample-mcp/weather-server.ts',
+    details: 'Three skills covering the full MCP spectrum. build-mcp-server is the entry point \u2014 it asks about your use case and recommends the right deployment model. build-mcp-app adds interactive UI widgets (forms, pickers, dashboards) to MCP tools. build-mcpb creates bundled local servers that work without Node/Python installed.'
+  },
+  {
+    id: 'plugin-dev',
+    name: 'Plugin Dev',
+    icon: '\uD83E\uDDE9',
+    category: 'development',
+    categoryLabel: 'Development',
+    desc: 'Complete plugin development toolkit with skills for creating agents, commands, hooks, MCP integrations, and plugin structure.',
+    components: [
+      { type: 'command', name: '/create-plugin' },
+      { type: 'agent', name: 'agent-creator' },
+      { type: 'agent', name: 'skill-reviewer' },
+      { type: 'agent', name: 'plugin-validator' },
+      { type: 'skill', name: 'command-development' },
+      { type: 'skill', name: 'skill-development' },
+      { type: 'skill', name: 'hook-development' },
+      { type: 'skill', name: 'agent-development' },
+      { type: 'skill', name: 'plugin-structure' },
+      { type: 'skill', name: 'mcp-integration' },
+      { type: 'skill', name: 'plugin-settings' },
+    ],
+    capabilities: [
+      'End-to-end guided plugin creation',
+      'Component planning and design',
+      '7 specialized skills for each plugin component type',
+      'Validation and quality review',
+      'Marketplace publishing guidance',
+    ],
+    tryCommands: ['create-plugin'],
+    demoFile: 'demos/sample-plugin/plugin.json',
+    details: 'The most component-rich plugin (3 agents, 1 command, 7 skills). /create-plugin walks you through the entire process. Each skill provides deep guidance for one aspect: how to write hooks with regex patterns, how to structure commands with YAML frontmatter, how to design agents with proper system prompts, etc. The plugin-validator catches structural issues before publishing.'
+  },
+  {
+    id: 'skill-creator',
+    name: 'Skill Creator',
+    icon: '\uD83C\uDFAF',
+    category: 'development',
+    categoryLabel: 'Development',
+    desc: 'Create, improve, and measure skill performance with built-in eval framework and variance analysis.',
+    components: [
+      { type: 'skill', name: 'skill-creator' },
+      { type: 'agent', name: 'analyzer' },
+      { type: 'agent', name: 'comparator' },
+      { type: 'agent', name: 'grader' },
+    ],
+    capabilities: [
+      'Captures skill intent and writes SKILL.md',
+      'Creates test cases for verification',
+      'Runs evals with quantitative metrics',
+      'Variance analysis for reliability scoring',
+      'Iterative improvement based on results',
+      'Optimizes descriptions for better triggering',
+    ],
+    tryCommands: [],
+    demoFile: null,
+    details: 'The meta-plugin \u2014 a skill for creating skills. It follows a rigorous process: capture intent, write the skill, create test cases, run evals, analyze results, iterate. The three sub-agents (analyzer, comparator, grader) provide quantitative feedback on how well your skill performs across different scenarios.'
+  },
+
+  // -- Analysis --
+  {
+    id: 'claude-code-setup',
+    name: 'Claude Code Setup',
+    icon: '\u2699\uFE0F',
+    category: 'analysis',
+    categoryLabel: 'Analysis',
+    desc: 'Analyze your codebase and recommend tailored Claude Code automations \u2014 hooks, skills, MCP servers, plugins, and subagents.',
+    components: [
+      { type: 'skill', name: 'claude-automation-recommender' },
+    ],
+    capabilities: [
+      'Detects project type from config files',
+      'Analyzes language, framework, stack, databases',
+      'Recommends MCP servers (context7, Playwright, etc.)',
+      'Suggests hooks and skill patterns',
+      'Read-only analysis \u2014 no file modifications',
+    ],
+    tryCommands: [],
+    demoFile: null,
+    details: 'Run this on any new project to get personalized recommendations. It reads package.json, Cargo.toml, pyproject.toml, and other config files to understand your stack, then recommends which MCP servers to connect (e.g., Supabase for database projects, Playwright for frontend), which hooks to set up, and which skills would help most.'
+  },
+  {
+    id: 'claude-md-management',
+    name: 'CLAUDE.md Management',
+    icon: '\uD83D\uDCDD',
+    category: 'analysis',
+    categoryLabel: 'Analysis',
+    desc: 'Audit and improve CLAUDE.md files \u2014 quality scoring, targeted updates, and session learning capture.',
+    components: [
+      { type: 'skill', name: 'claude-md-improver' },
+      { type: 'command', name: '/revise-claude-md' },
+    ],
+    capabilities: [
+      'Discovers all CLAUDE.md files in repo',
+      'Quality scoring with A-F grades',
+      'Evaluates: commands, architecture, patterns, conciseness',
+      'Makes targeted updates with user approval',
+      'Supports monorepo structures',
+    ],
+    tryCommands: ['revise-claude-md'],
+    demoFile: 'CLAUDE.md',
+    details: 'CLAUDE.md is your project\'s memory file \u2014 it tells Claude about your project\'s conventions, commands, and architecture. This plugin audits those files for quality: Are the build commands documented? Is the architecture clear? Are patterns actionable? It gives letter grades and makes targeted improvements.'
+  },
+  {
+    id: 'hookify',
+    name: 'Hookify',
+    icon: '\uD83E\uDE9D',
+    category: 'analysis',
+    categoryLabel: 'Analysis',
+    desc: 'Analyze conversation patterns to create hooks that prevent unwanted behaviors \u2014 learns from your frustrations.',
+    components: [
+      { type: 'command', name: '/hookify' },
+      { type: 'command', name: '/hookify list' },
+      { type: 'command', name: '/hookify configure' },
+      { type: 'agent', name: 'conversation-analyzer' },
+      { type: 'hook', name: 'Hook validation' },
+    ],
+    capabilities: [
+      'Analyzes conversation transcripts for problems',
+      'Identifies frustration signals and corrections',
+      'Extracts actionable regex patterns',
+      'Creates prevention hooks automatically',
+      'Categorizes by severity',
+    ],
+    tryCommands: ['hookify', 'hookify list', 'hookify configure'],
+    demoFile: null,
+    details: 'The most unique plugin. After Claude makes a mistake you correct, run /hookify \u2014 it analyzes the conversation to find what went wrong and creates a hook to prevent it from happening again. Over time, your Claude Code instance learns from your specific frustrations and becomes more reliable for your workflow.'
+  },
+
+  // -- Output Styles --
+  {
+    id: 'explanatory-output-style',
+    name: 'Explanatory Output',
+    icon: '\uD83D\uDCA1',
+    category: 'output',
+    categoryLabel: 'Output Style',
+    desc: 'Adds educational insights about implementation choices and codebase patterns as Claude writes code.',
+    components: [
+      { type: 'hook', name: 'SessionStart enhancer' },
+    ],
+    capabilities: [
+      'Provides Insight blocks with educational context',
+      'Explains codebase-specific patterns and decisions',
+      'Balanced: educational without slowing you down',
+      'Activates via SessionStart hook',
+    ],
+    tryCommands: [],
+    demoFile: null,
+    details: 'Modifies Claude\'s output style via a SessionStart hook. Instead of just writing code, Claude also explains why certain implementation choices were made, with boxed Insight sections. Great for learning a new codebase or onboarding team members.'
+  },
+  {
+    id: 'learning-output-style',
+    name: 'Learning Output',
+    icon: '\uD83D\uDCDA',
+    category: 'output',
+    categoryLabel: 'Output Style',
+    desc: 'Interactive learning mode \u2014 requests meaningful code contributions at decision points instead of implementing everything.',
+    components: [
+      { type: 'hook', name: 'SessionStart enhancer' },
+    ],
+    capabilities: [
+      'Requests user participation at key decisions',
+      'Focuses on business logic and design choices',
+      'Prepares file context with TODO placeholders',
+      'Explains trade-offs before requesting code',
+      'Keeps requests focused: 5-10 lines',
+    ],
+    tryCommands: [],
+    demoFile: null,
+    details: 'Flips the typical AI coding dynamic. Instead of Claude writing everything, it sets up the scaffolding and asks you to write the critical 5-10 lines where your decision matters \u2014 error handling strategies, algorithm choices, UX decisions. It explains the trade-offs so your contribution is informed, not guesswork.'
+  },
+  {
+    id: 'playground',
+    name: 'Playground',
+    icon: '\uD83C\uDFAA',
+    category: 'output',
+    categoryLabel: 'Output Style',
+    desc: 'Creates interactive single-file HTML playgrounds with visual controls, live preview, and prompt output with copy button.',
+    components: [
+      { type: 'skill', name: 'playground' },
+    ],
+    capabilities: [
+      'Self-contained single HTML file',
+      'Live preview on control change',
+      'Natural language prompt output',
+      'Copy-to-clipboard functionality',
+      '6 built-in templates: design, data, concept, critique, diff, code',
+      'Dark theme with sensible presets',
+    ],
+    tryCommands: ['playground'],
+    demoFile: null,
+    details: 'Creates rich, interactive HTML tools in a single file. Each playground has controls on the left, a live preview, and generates natural language prompts you can copy. Templates include: Design Playground (visual decisions), Data Explorer (queries/APIs), Concept Map (learning), Document Critique (review), Diff Review (PRs), and Code Map (architecture).'
+  },
+];
+
+const CATEGORY_ORDER = ['workflow', 'quality', 'development', 'analysis', 'output'];
+const CATEGORY_LABELS = {
+  workflow: 'Workflow & Automation',
+  quality: 'Code Quality & Review',
+  development: 'Development Tools',
+  analysis: 'Analysis & Configuration',
+  output: 'Output Styles & Interactive',
+};
+
+const grid = document.getElementById('pluginGrid');
+const search = document.getElementById('search');
+const modalOverlay = document.getElementById('modalOverlay');
+const modal = document.getElementById('modal');
+const toast = document.getElementById('toast');
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) Object.entries(attrs).forEach(([k, v]) => {
+    if (k === 'className') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === 'textContent') node.textContent = v;
+    else node.setAttribute(k, v);
+  });
+  if (children) {
+    if (typeof children === 'string') node.textContent = children;
+    else if (Array.isArray(children)) children.forEach(c => { if (c) node.appendChild(c); });
+    else node.appendChild(children);
+  }
+  return node;
+}
+
+function renderPlugins(filter, query) {
+  filter = filter || 'all';
+  query = query || '';
+  const q = query.toLowerCase();
+  const filtered = PLUGINS.filter(function(p) {
+    if (filter !== 'all' && p.category !== filter) return false;
+    if (q) {
+      var searchable = [p.name, p.desc].concat(p.capabilities).concat(p.components.map(function(c) { return c.name; })).concat(p.tryCommands).join(' ').toLowerCase();
+      return searchable.indexOf(q) !== -1;
+    }
+    return true;
+  });
+
+  while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+  if (filtered.length === 0) {
+    var empty = el('div', { className: 'empty-state' }, 'No plugins match your search.');
+    grid.appendChild(empty);
+    return;
+  }
+
+  var grouped = {};
+  filtered.forEach(function(p) {
+    if (!grouped[p.category]) grouped[p.category] = [];
+    grouped[p.category].push(p);
+  });
+
+  CATEGORY_ORDER.forEach(function(cat) {
+    if (!grouped[cat]) return;
+
+    var header = el('div', { className: 'section-header' }, [
+      el('h2', null, CATEGORY_LABELS[cat]),
+      el('div', { className: 'line' })
+    ]);
+    grid.appendChild(header);
+
+    grouped[cat].forEach(function(p) {
+      grid.appendChild(buildCard(p));
+    });
+  });
+}
+
+function buildCard(p) {
+  var card = el('div', { className: 'card cat-' + p.category, 'data-id': p.id, 'data-category': p.category });
+  card.addEventListener('click', function() { openModal(p.id); });
+
+  // Header
+  var iconDiv = el('div', { className: 'card-icon' }, p.icon);
+  var titleDiv = el('div', null, [
+    el('div', { className: 'card-title' }, p.name),
+    el('span', { className: 'card-category' }, p.categoryLabel)
+  ]);
+  var headerDiv = el('div', { className: 'card-header' }, [iconDiv, titleDiv]);
+  card.appendChild(headerDiv);
+
+  // Description
+  card.appendChild(el('div', { className: 'card-desc' }, p.desc));
+
+  // Components
+  var compsDiv = el('div', { className: 'components' });
+  p.components.forEach(function(c) {
+    var cls = c.type === 'skill' ? 'tag-skill' : c.type === 'command' ? 'tag-command' : c.type === 'agent' ? 'tag-agent' : 'tag-hook';
+    compsDiv.appendChild(el('span', { className: 'component-tag ' + cls }, c.type + ': ' + c.name));
+  });
+  card.appendChild(compsDiv);
+
+  // Capabilities (first 3)
+  var capsList = el('ul', { className: 'capabilities' });
+  p.capabilities.slice(0, 3).forEach(function(c) {
+    capsList.appendChild(el('li', null, c));
+  });
+  card.appendChild(capsList);
+
+  // Try commands
+  if (p.tryCommands.length > 0) {
+    var tryDiv = el('div', { className: 'try-it' });
+    tryDiv.appendChild(el('div', { className: 'try-it-label' }, 'Try it'));
+    p.tryCommands.forEach(function(cmd) {
+      var tryBtn = el('span', { className: 'try-cmd', 'data-cmd': cmd }, cmd);
+      tryBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        copyToClipboard('/' + cmd);
+      });
+      tryDiv.appendChild(tryBtn);
+    });
+    card.appendChild(tryDiv);
+  }
+
+  return card;
+}
+
+function openModal(id) {
+  var p = PLUGINS.find(function(x) { return x.id === id; });
+  if (!p) return;
+
+  while (modal.firstChild) modal.removeChild(modal.firstChild);
+
+  var closeBtn = el('button', { className: 'modal-close', onClick: closeModal }, '\u00D7');
+  modal.appendChild(closeBtn);
+  modal.appendChild(el('h2', null, p.icon + ' ' + p.name));
+
+  var catSpan = el('span', { className: 'card-category', style: 'margin-bottom:1rem;display:inline-block;' }, p.categoryLabel);
+  modal.appendChild(catSpan);
+  modal.appendChild(el('div', { className: 'card-desc' }, p.desc));
+
+  // Components section
+  var compSection = el('div', { className: 'modal-section' }, [el('h3', null, 'Components')]);
+  var compsDiv = el('div', { className: 'components' });
+  p.components.forEach(function(c) {
+    var cls = c.type === 'skill' ? 'tag-skill' : c.type === 'command' ? 'tag-command' : c.type === 'agent' ? 'tag-agent' : 'tag-hook';
+    compsDiv.appendChild(el('span', { className: 'component-tag ' + cls }, c.type + ': ' + c.name));
+  });
+  compSection.appendChild(compsDiv);
+  modal.appendChild(compSection);
+
+  // Capabilities section
+  var capsSection = el('div', { className: 'modal-section' }, [el('h3', null, 'Capabilities')]);
+  var capsList = el('ul', { className: 'capabilities' });
+  p.capabilities.forEach(function(c) {
+    capsList.appendChild(el('li', null, c));
+  });
+  capsSection.appendChild(capsList);
+  modal.appendChild(capsSection);
+
+  // How it works
+  var howSection = el('div', { className: 'modal-section' }, [
+    el('h3', null, 'How It Works'),
+    el('div', { className: 'card-desc' }, p.details)
+  ]);
+  modal.appendChild(howSection);
+
+  // Try commands
+  if (p.tryCommands.length > 0) {
+    var trySection = el('div', { className: 'modal-section' }, [el('h3', null, 'Try It')]);
+    p.tryCommands.forEach(function(cmd) {
+      var tryBtn = el('span', { className: 'try-cmd', 'data-cmd': cmd }, cmd);
+      tryBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        copyToClipboard('/' + cmd);
+      });
+      trySection.appendChild(tryBtn);
+    });
+    modal.appendChild(trySection);
+  }
+
+  // Demo file
+  if (p.demoFile) {
+    var demoSection = el('div', { className: 'modal-section' }, [
+      el('h3', null, 'Demo File'),
+      el('span', { className: 'demo-file' }, p.demoFile)
+    ]);
+    modal.appendChild(demoSection);
+  }
+
+  modalOverlay.classList.add('open');
+}
+
+function closeModal() {
+  modalOverlay.classList.remove('open');
+}
+
+modalOverlay.addEventListener('click', function(e) {
+  if (e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(function() { showToast('Copied: ' + text); });
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(function() { toast.classList.remove('show'); }, 2000);
+}
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    renderPlugins(btn.dataset.filter, search.value);
+  });
+});
+
+search.addEventListener('input', function() {
+  var activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+  renderPlugins(activeFilter, search.value);
+});
+
+// View Toggle
+document.querySelectorAll('.view-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.view-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    grid.classList.toggle('list-view', btn.dataset.view === 'list');
+  });
+});
+
+// Init
+renderPlugins();
+</script>
+</body>
+</html>
